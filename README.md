@@ -45,6 +45,7 @@ Las carpetas `sql/`, `scripts/` y `metadatos/` tienen su propio `README.md` con 
 | `metadatos/esquema_metadatos.sql` | El mismo esquema en notación SQL (tipos y dominios; se deshace con ROLLBACK) |
 | `Presentaciones/README.md` | Lista de las presentaciones del proyecto, con fecha, tema y enlace |
 | `api/` | API (FastAPI) y app local de consulta. Pasos en `api/README.md` |
+| `basedatos/` | La base completa en un archivo (`lsm.backup`) y `crear_base.bat`, que la carga en cualquier PostgreSQL. Flujo en `docs/img/flujo_base_datos.png` |
 
 ## Instalación
 

@@ -203,6 +203,12 @@ def imagen_por_codigo(codigo: str):
     return {"codigo": codigo, "imagen": imagen_de(codigo)}
 
 
+@app.get("/api/imagenes/indice")
+def indice_imagenes():
+    """Clave del código (solo letras y números, ej. BP62) → ruta de su imagen, de todas las señas que tienen una."""
+    return {_clave(c): r for c in META if (r := imagen_de(c))}
+
+
 @app.get("/api/imagenes/estado")
 def estado_imagenes():
     """Cuántas señas tienen imagen en la carpeta imagenes/ y ejemplos de lo que no se emparejó."""

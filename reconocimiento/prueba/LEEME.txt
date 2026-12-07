@@ -1,0 +1,16 @@
+PRUEBA DE RECONOCIMIENTO: configuraciones manuales (CM30, fixz4) y deletreo (M-F, 29 letras)
+
+1. Doble clic en iniciar_prueba.bat (necesita Python, el mismo que usa el Backend).
+2. Se abre el navegador en http://localhost:8765. Si no, abrelo a mano.
+3. "Usar camara en vivo": el navegador pide permiso para la camara.
+   Tambien puedes subir un video o una foto, o probar los ejemplos del DLSM.
+4. Para cerrar, cierra la ventana negra.
+
+Todo corre en tu navegador: el video no se envia a ningun lado.
+
+Retraso (no rebotar): viene activado. El resultado solo cambia cuando otra
+configuracion gana unos 5 cuadros seguidos (cerca de 0.3 s). Si lo desactivas
+ves el resultado crudo de cada cuadro. En la nota aparece "sin retraso: X"
+cuando el cuadro actual dice algo distinto. En los videos, abajo se cuenta
+cuantas veces cambio el resultado con y sin retraso.
+Mano: por defecto "siempre derecha" (MediaPipe a veces confunde la mano).

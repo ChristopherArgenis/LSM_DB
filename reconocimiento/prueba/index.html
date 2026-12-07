@@ -1,0 +1,375 @@
+<meta charset="utf-8">
+<title>Prueba de deletreo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: banco de pruebas de un modelo, para dos personas mirándolo juntas
+   IDEA el visor de un laboratorio: la toma con la mano trazada y, al lado, la letra que leyó el modelo
+   PICTURE el video o la foto con los 21 puntos dibujados, y la letra enorme con sus 3 candidatas
+   COLOUR blanco, tinta casi negra, azul fuerte institucional, gris de apoyo; noche en azul muy oscuro
+   TYPE Space Grotesk para la letra y títulos + Inter para el texto
+   LAYOUT laptop: visor 60 % y letra 40 %, debajo la cinta de tiempo; teléfono: título, visor, letra, controles */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1220);--ink:light-dark(#111418,#eef2f8);--muted:light-dark(#5b6472,#9aa6b8);--line:light-dark(#dfe3ea,#24304a);--panel:light-dark(#f4f6f9,#121b2e);--blue:light-dark(#1552c4,#5d93ff);--blue-soft:light-dark(#e6eefc,#16264a);--warn:light-dark(#9a5b00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.espejado{transform:scaleX(-1)}
+.vivo{display:flex;gap:10px;align-items:center;font-size:15px}
+.vivo b{font:700 26px "Space Grotesk",sans-serif;letter-spacing:.08em;color:var(--blue)}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 10px}
+.sub{color:var(--muted);margin:8px 0 0;max-width:68ch}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.estado{font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.estado b{color:var(--ink);font-weight:600}
+.barra{height:6px;width:160px;background:var(--line);border-radius:3px;overflow:hidden}.barra i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.visor{position:relative;background:#0b0f17;border-radius:12px;overflow:hidden;min-height:360px;display:grid;place-items:center}
+.visor video,.visor img{max-width:100%;max-height:62vh;display:block}
+.visor canvas{position:absolute;pointer-events:none}
+.vacio{color:#c9d3e3;text-align:center;padding:28px;max-width:420px}
+.vacio strong{display:block;font:700 22px/1.2 "Space Grotesk",sans-serif;color:#fff;margin-bottom:6px}
+.res{border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.letra{display:flex;align-items:baseline;gap:16px}
+.letra span{font:700 clamp(96px,12vw,150px)/.9 "Space Grotesk",sans-serif;color:var(--blue);letter-spacing:-.03em}
+.letra small{color:var(--muted);font-size:14px}
+.cands{display:grid;gap:8px}
+.cand{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.cand b{font:700 18px "Space Grotesk",sans-serif}
+.cand div{height:10px;background:var(--panel);border-radius:5px;overflow:hidden}.cand div i{display:block;height:100%;background:var(--blue)}
+.cand em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meta{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:18px}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:8px;background:var(--blue);color:#fff;padding:11px 16px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.btn.sec{background:var(--blue-soft);color:var(--blue)}
+.btn:focus-visible,label:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.ctrl label.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.ctrl input[type=range]{width:150px;accent-color:var(--blue)}
+.ctrl select{font:15px Inter,sans-serif;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
+.ej{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.ej button{font:600 15px "Space Grotesk",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;min-width:44px;min-height:40px;cursor:pointer}
+.ej button:hover{border-color:var(--blue);color:var(--blue)}
+.cinta{margin-top:22px}
+.tira{display:flex;height:54px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.tira div{display:grid;place-items:center;font:700 16px "Space Grotesk",sans-serif;color:#fff;border-right:1px solid rgba(255,255,255,.25);overflow:hidden}
+.tira .gap{background:transparent;color:var(--muted)}
+.palabra{margin-top:12px;font-size:15px}.palabra b{font:700 26px "Space Grotesk",sans-serif;letter-spacing:.08em;color:var(--blue)}
+.nota{font-size:14px;color:var(--muted);margin-top:22px;max-width:80ch}
+.aviso{color:var(--warn);font-size:14px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.visor{min-height:260px}}
+@media(prefers-reduced-motion:reduce){.barra i{transition:none}}
+.tabs{display:flex;gap:6px;margin-top:18px;border-bottom:1px solid var(--line)}
+.tabs button{font:600 15px Inter,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.letra span.largo{font-size:clamp(44px,5vw,64px);line-height:1}
+.dlsm{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--muted)}
+.dlsm img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
+</style>
+
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>Prueba de reconocimiento</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="estado" aria-live="polite"><span id="estado">Cargando modelos…</span><span class="barra"><i id="prog"></i></span></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabCM" aria-selected="true">Configuraciones manuales (CM30)</button>
+    <button role="tab" id="tabLetras" aria-selected="false">Deletreo (29 letras)</button>
+  </div>
+
+  <div class="main">
+    <div class="visor" id="visor">
+      <div class="vacio" id="vacio"><strong>Enciende la cámara o sube un video</strong>Con una mano a la vista y buena luz. En el teléfono, el botón de subir abre la cámara. También puedes probar con las fotos del DLSM.</div>
+      <video id="video" controls playsinline muted hidden></video>
+      <img id="foto" alt="Foto analizada" hidden>
+      <canvas id="trazo"></canvas>
+    </div>
+    <div class="res">
+      <div class="letra"><span id="letra">–</span><small id="letraNota">Aún no hay nada analizado.</small></div>
+      <div class="dlsm" id="dlsm" hidden><img id="dlsmImg" alt=""><span>Foto del DLSM de esta configuración</span></div>
+      <div class="cands" id="cands"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <button class="btn" id="camara" type="button">Usar cámara en vivo</button>
+    <label class="btn sec" for="archivo">Grabar o elegir video / foto<input id="archivo" type="file" accept="video/*,image/*" capture="user"></label>
+    <label class="chk"><input id="espejo" type="checkbox"> Espejo (voltear izquierda y derecha)</label>
+    <label class="chk" id="manoCtl">Mano <select id="mano"><option value="der" selected>siempre derecha</option><option value="auto">la que diga MediaPipe</option><option value="izq">siempre izquierda</option></select></label>
+    <label class="chk" title="Solo cambia de resultado cuando otro gana 5 cuadros seguidos (unos 0.3 s)"><input id="estab" type="checkbox" checked> Retraso (no rebotar)</label>
+    <label class="chk" id="ventanaCtl" hidden>Ventana <input id="ventana" type="range" min="0.5" max="2.5" step="0.1" value="1"> <span id="ventanaTxt">1.0 s</span></label>
+    <div class="ej">Fotos del DLSM: <span id="ejemplos"></span></div>
+  </div>
+
+  <p class="aviso" id="camAviso" hidden></p>
+  <div class="vivo" id="vivo" hidden><span id="vivoTxt">Lo que se mantiene 1/3 s:</span> <b id="vivoPalabra">—</b> <button class="btn sec" id="borrar" type="button">Borrar</button></div>
+
+  <div class="cinta" id="cinta" hidden>
+    <h2 id="cintaTit">Resultado en cada momento del video</h2>
+    <div class="tira" id="tira" title="Toca para ir a ese momento"></div>
+    <p class="palabra" id="palabra"></p>
+  </div>
+
+  <p class="nota">Es una prueba: los modelos se entrenaron con videos de otras personas y otra cámara. Puedes activar el espejo si tu cámara voltea la imagen. Nada sale de tu navegador: todo se analiza aquí mismo.</p>
+</div>
+
+<script type="module">
+import { FilesetResolver, HandLandmarker } from "./mp/vision_bundle.mjs";
+import { crearSVM, entradaMF, proyectarPalma, crearEstabilizador } from "./svm.js";
+{
+const $ = (id) => document.getElementById(id);
+const abs = (p) => new URL(p, location.href).href;
+const FPS = 30;
+const EJEMPLOS = ["A", "L", "Y", "I", "C", "O", "S", "U", "D"];
+const FOTO_DLSM = { "5-Garra": "5", "B-Palma": "B-P" };
+const SIN_FOTO = ["Dedo-Anular", "Dedo-Medio", "Pico"];
+const TEXTO = {
+  cm: { sub: "Haz una configuración de la mano. MediaPipe toma los 21 puntos en 3D, se proyectan a la palma como en el script del asesor y el SVM entrenado con CM30 dice cuál de las 30 configuraciones es. Cuadro por cuadro.", meta: "Modelo svm21_fpv100_fixz4_final: SVM polinomial (C 4.5, grado 4, coef0 1.1), 63 entradas por cuadro (21 puntos world x, y, z proyectados a la palma). Vota en 435 duelos entre configuraciones.", vivo: "Configuraciones que se mantienen 1/3 s:", cinta: "Configuración en cada momento del video" },
+  letras: { sub: "Haz una letra del alfabeto manual. El modelo de deletreo (SVM M-F, 29 letras) mira la mano a la mitad y al final de una ventana de 30 cuadros.", meta: "Modelo M-F_model_29class: SVM RBF, 84 entradas (21 puntos x, y del cuadro 15 y del 30, estandarizados por cuadro y eje). Vota en 406 duelos entre letras.", vivo: "Letras que se mantienen 1/3 s:", cinta: "Letra en cada momento del video" },
+};
+let modelos = {}, manos = null, modoMP = "VIDEO", ts = 0, modelo = "cm";
+let cuadros = [], predicciones = [], crudas = [], tipo = null;
+// Retraso recomendado tras la simulación: ventana 8, confirmar 5 (≈ 0.3 s a 30 cuadros/s).
+const nuevoEstab = () => crearEstabilizador({ ventana: 8, confirmar: 5, margen: 1, olvidar: 15 });
+const conRetraso = () => $("estab").checked;
+const cambios = (rs) => { let n = 0, u = null; for (const r of rs) if (r) { if (u !== null && r.letra !== u) n++; u = r.letra; } return n; };
+// Aplica el retraso a una lista de resultados cuadro a cuadro.
+function estabilizar(rs) {
+  const e = nuevoEstab();
+  return rs.map((r) => { const o = e.empujar(r); return r && o.clase ? { ...r, letra: o.clase, cruda: r.letra } : null; });
+}
+
+const estado = (t, p) => { $("estado").textContent = t; if (p != null) $("prog").style.width = Math.round(p * 100) + "%"; };
+
+async function bajar(url, alAvanzar) {
+  const r = await fetch(abs(url));
+  if (!r.ok) throw new Error(url + " " + r.status);
+  const total = +r.headers.get("content-length") || 0, rd = r.body.getReader(), partes = [];
+  let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; partes.push(value); n += value.length; alAvanzar(total ? n / total : 0.5, n); }
+  const out = new Uint8Array(n); let o = 0; for (const p of partes) { out.set(p, o); o += p.length; }
+  // Los binarios viajan en base64 (texto) para que el visor de artefactos los sirva.
+  const bin = atob(new TextDecoder().decode(out)), b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return b.buffer;
+}
+
+async function iniciar() {
+  try {
+    const mb = (n) => (n / 1e6).toFixed(1) + " MB";
+    modelos.cm = crearSVM(await (await fetch(abs("cm30.json"))).json(), await bajar("cm30.b64.txt", (f, n) => estado("Descargando modelo CM30… " + mb(n), f * 0.2)));
+    modelos.letras = crearSVM(await (await fetch(abs("svm29.json"))).json(), await bajar("svm29.b64.txt", (f, n) => estado("Descargando modelo de deletreo… " + mb(n), 0.2 + f * 0.3)));
+    const tarea = await bajar("mp/hand_landmarker.b64.txt", (f, n) => estado("Descargando el detector de manos… " + mb(n), 0.5 + f * 0.35));
+    estado("Cargando MediaPipe…", 0.9);
+    const fileset = { wasmLoaderPath: abs("mp/wasm/vision_wasm_internal.js"), wasmBinaryPath: abs("mp/wasm/vision_wasm_internal.wasm") };
+    manos = await HandLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetBuffer: new Uint8Array(tarea), delegate: "CPU" },
+      runningMode: "VIDEO", numHands: 1, minHandDetectionConfidence: 0.4, minTrackingConfidence: 0.4,
+    });
+    estado("Listo. Usa la cámara o sube un video o foto.", 1);
+  } catch (e) { estado("No se pudo cargar: " + e.message, 0); }
+}
+
+async function usarModo(m) { if (modoMP !== m) { await manos.setOptions({ runningMode: m }); modoMP = m; } }
+
+// Probado con las fotos del DLSM (mano derecha, imagen sin espejo): MediaPipe Tasks las etiqueta "Right".
+function puntos(res) {
+  const lm = res?.landmarks?.[0], wl = res?.worldLandmarks?.[0];
+  if (!lm) return null;
+  const etiqueta = res.handedness?.[0]?.[0]?.categoryName || "Right";
+  return { p: lm.map((q) => ({ x: q.x, y: q.y })), w: (wl || lm).map((q) => ({ x: q.x, y: q.y, z: q.z })), derecha: etiqueta === "Right" };
+}
+const conEspejo = (c) => !c || !$("espejo").checked ? c : { p: c.p.map((q) => ({ x: 1 - q.x, y: q.y })), w: c.w.map((q) => ({ x: -q.x, y: q.y, z: q.z })), derecha: !c.derecha };
+
+function rellenar(cs) {
+  const ok = cs.map((c, i) => (c ? i : -1)).filter((i) => i >= 0);
+  if (!ok.length) return null;
+  return cs.map((c, i) => {
+    if (c) return c.p;
+    const a = ok.filter((j) => j < i).pop(), b = ok.find((j) => j > i);
+    if (a == null) return cs[b].p;
+    if (b == null) return cs[a].p;
+    const t = (i - a) / (b - a);
+    return cs[a].p.map((q, k) => ({ x: q.x + (cs[b].p[k].x - q.x) * t, y: q.y + (cs[b].p[k].y - q.y) * t }));
+  });
+}
+
+const esDerecha = (c) => ($("mano").value === "auto" ? c.derecha : $("mano").value === "der");
+const evaluarCM = (c) => (c ? modelos.cm.evaluar(proyectarPalma(c.w, !esDerecha(c))) : null);
+
+function predecir() {
+  const cs = cuadros.map(conEspejo);
+  if (modelo === "cm") predicciones = cs.map(evaluarCM);
+  else {
+    const llenos = rellenar(cs);
+    const W = Math.max(2, Math.round(+$("ventana").value * FPS));
+    predicciones = !llenos ? [] : llenos.map((_, e) => {
+      const ini = Math.max(0, e - W + 1), mitad = ini + Math.round((14 * (e - ini)) / 29);
+      return modelos.letras.evaluar(entradaMF(llenos[mitad], llenos[e]));
+    });
+  }
+  crudas = predicciones;
+  if (conRetraso()) predicciones = estabilizar(crudas);
+  pintarCinta(); actualizar();
+}
+
+function mostrar(r, nota) {
+  const el = $("letra"); el.textContent = r ? r.letra : "–"; el.classList.toggle("largo", !!r && r.letra.length > 3);
+  $("letraNota").textContent = (nota || (r ? "" : "No se encontró una mano.")) + (r?.cruda && r.cruda !== r.letra ? ` · sin retraso: ${r.cruda}` : "");
+  const total = modelo === "cm" ? 29 : 28, top = r ? r.ranking.slice(0, 3) : [];
+  $("cands").innerHTML = top.map((c) => `<div class="cand"><b></b><div><i style="width:${((c.votos / total) * 100).toFixed(0)}%"></i></div><em>${c.votos} de ${total} votos</em></div>`).join("");
+  $("cands").querySelectorAll("b").forEach((b, i) => (b.textContent = top[i].letra));
+  const foto = r && modelo === "cm" && !SIN_FOTO.includes(r.letra) ? "dlsm/" + (FOTO_DLSM[r.letra] || r.letra) + ".png" : null;
+  $("dlsm").hidden = !foto; if (foto) $("dlsmImg").src = foto;
+}
+
+function dibujar(c, el) {
+  const cv = $("trazo"), r = el.getBoundingClientRect(), v = $("visor").getBoundingClientRect();
+  cv.width = r.width; cv.height = r.height; cv.style.left = r.left - v.left + "px"; cv.style.top = r.top - v.top + "px";
+  const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height);
+  if (!c) return;
+  const H = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  g.lineWidth = 3; g.strokeStyle = "#5d93ff"; g.fillStyle = "#fff";
+  for (const [a, b] of H) { g.beginPath(); g.moveTo(c[a].x * cv.width, c[a].y * cv.height); g.lineTo(c[b].x * cv.width, c[b].y * cv.height); g.stroke(); }
+  for (const q of c) { g.beginPath(); g.arc(q.x * cv.width, q.y * cv.height, 4, 0, 7); g.fill(); }
+}
+
+const nombreMano = (c) => (esDerecha(conEspejo(c)) ? "derecha" : "izquierda") + ($("mano").value === "auto" ? "" : " (forzada)");
+function actualizar() {
+  if (tipo === "foto") { const c = cuadros[0]; mostrar(predicciones[0], c ? "Foto · mano " + nombreMano(c) : null); dibujar(c?.p, $("foto")); return; }
+  if (tipo !== "video" || !cuadros.length) return;
+  const i = Math.min(cuadros.length - 1, Math.round($("video").currentTime * FPS)), c = cuadros[i];
+  mostrar(predicciones[i], `En ${(i / FPS).toFixed(1)} s · ` + (c ? "mano " + nombreMano(c) : "sin mano en este cuadro"));
+  dibujar(c?.p, $("video"));
+}
+
+function pintarCinta() {
+  if (tipo !== "video") { $("cinta").hidden = true; return; }
+  const tramos = [];
+  predicciones.forEach((r, i) => { const l = r ? r.letra : null; const u = tramos[tramos.length - 1]; if (u && u.l === l) u.n++; else tramos.push({ l, n: 1, i }); });
+  const col = (l) => (l ? `hsl(${[...l].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 360} 58% 42%)` : "transparent");
+  $("tira").innerHTML = tramos.map((t) => `<div class="${t.l ? "" : "gap"}" style="flex:${t.n};background:${col(t.l)}" data-i="${t.i}"></div>`).join("");
+  $("tira").querySelectorAll("div").forEach((d, k) => { const t = tramos[k]; if (t.l && t.n >= (t.l.length > 2 ? 14 : 6)) d.textContent = t.l; });
+  const estables = tramos.filter((t) => t.l && t.n >= 10).map((t) => t.l);
+  const sec = estables.filter((l, k) => l !== estables[k - 1]).join(modelo === "cm" ? " · " : "");
+  $("palabra").textContent = sec ? "Lo que se mantiene al menos 1/3 s: " : "Nada se mantuvo al menos 1/3 de segundo.";
+  if (sec) { const b = document.createElement("b"); b.textContent = sec; $("palabra").append(b); }
+  const nC = cambios(crudas), nE = cambios(predicciones);
+  $("palabra").append(document.createElement("br"), conRetraso() ? `Cambios de resultado: ${nE} con retraso (sin retraso serían ${nC}).` : `Cambios de resultado: ${nC} (sin retraso).`);
+  $("cintaTit").textContent = TEXTO[modelo].cinta; $("cinta").hidden = false;
+}
+
+async function analizarVideo(url) {
+  tipo = "video"; cuadros = []; predicciones = [];
+  const v = $("video"); $("foto").hidden = true; $("vacio").hidden = true; v.hidden = false; v.controls = true; $("cinta").hidden = true;
+  v.src = url; await new Promise((ok) => (v.onloadedmetadata = ok));
+  await usarModo("VIDEO");
+  const n = Math.max(1, Math.floor(v.duration * FPS));
+  for (let i = 0; i < n; i++) {
+    v.currentTime = i / FPS; await new Promise((ok) => (v.onseeked = ok));
+    ts += 34; cuadros.push(puntos(manos.detectForVideo(v, ts)));
+    if (i % 5 === 0) { estado(`Analizando cuadro ${i + 1} de ${n}…`, i / n); dibujar(cuadros[i]?.p, v); }
+  }
+  estado(`Listo: mano encontrada en ${cuadros.filter(Boolean).length} de ${n} cuadros.`, 1);
+  v.currentTime = 0; predecir();
+}
+
+async function analizarFoto(url) {
+  tipo = "foto"; $("video").hidden = true; $("vacio").hidden = true; $("cinta").hidden = true;
+  const im = $("foto"); im.hidden = false; im.src = url; await im.decode();
+  await usarModo("IMAGE");
+  cuadros = [puntos(manos.detect(im))];
+  estado(cuadros[0] ? "Listo: mano encontrada." : "No se encontró una mano en la foto.", 1);
+  const c = conEspejo(cuadros[0]);
+  predicciones = !c ? [] : [modelo === "cm" ? evaluarCM(c) : modelos.letras.evaluar(entradaMF(c.p, c.p))];
+  actualizar();
+}
+
+// ---- Cámara en vivo: se procesa la imagen sin espejo; en pantalla se ve como espejo ----
+let flujo = null, buffer = [], recientes = [], racha = { l: null, n: 0 }, secuencia = [], estabVivo = nuevoEstab();
+function pararCamara() { if (flujo) { flujo.getTracks().forEach((t) => t.stop()); flujo = null; } const v = $("video"); v.srcObject = null; v.classList.remove("espejado"); $("trazo").classList.remove("espejado"); $("vivo").hidden = true; $("camara").textContent = "Usar cámara en vivo"; }
+function reiniciarVivo() { estabVivo = nuevoEstab(); buffer = []; recientes = []; racha = { l: null, n: 0 }; secuencia = []; $("vivoPalabra").textContent = "—"; }
+async function camara() {
+  if (flujo) { pararCamara(); return; }
+  if (!manos) return;
+  try { flujo = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false }); }
+  catch (e) { $("camAviso").hidden = false; $("camAviso").textContent = "La cámara no está disponible aquí (" + (e.name || e.message) + "). En claude.ai no se permite: usa la versión local o sube un video grabado."; return; }
+  $("camAviso").hidden = true; tipo = "vivo"; reiniciarVivo();
+  const v = $("video"); $("foto").hidden = true; $("vacio").hidden = true; $("cinta").hidden = true; v.hidden = false; v.controls = false;
+  v.srcObject = flujo; v.classList.add("espejado"); $("trazo").classList.add("espejado"); await v.play(); await usarModo("VIDEO");
+  $("vivo").hidden = false; $("camara").textContent = "Detener cámara"; estado("Cámara encendida.", 1);
+  const paso = () => {
+    if (!flujo) return;
+    const ahora = performance.now(); ts = Math.max(ts + 1, Math.round(ahora));
+    const c = puntos(manos.detectForVideo(v, ts));
+    buffer.push({ t: ahora, c }); while (buffer.length && ahora - buffer[0].t > 4000) buffer.shift();
+    dibujar(c?.p, v);
+    let r = null;
+    if (c && modelo === "cm") r = evaluarCM(conEspejo(c));
+    if (c && modelo === "letras") {
+      const W = +$("ventana").value * 1000, cerca = (t) => buffer.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
+      const m = cerca(ahora - (W * 15) / 29);
+      if (m.c) r = modelos.letras.evaluar(entradaMF(conEspejo(m.c).p, conEspejo(c).p));
+    }
+    const o = estabVivo.empujar(r);
+    if (conRetraso()) {
+      // Con retraso: se muestra la clase confirmada; la del cuadro actual va en la nota.
+      if (r && o.clase) mostrar({ ...r, letra: o.clase, cruda: r.letra }, "En vivo · mano " + nombreMano(c));
+      else if (r) mostrar(null, "Confirmando… (" + r.letra + ")");
+      else mostrar(null, "Pon una mano frente a la cámara.");
+      if (o.clase && secuencia[secuencia.length - 1] !== o.clase) { secuencia.push(o.clase); $("vivoPalabra").textContent = secuencia.join(modelo === "cm" ? " · " : ""); }
+    } else {
+      if (r) mostrar(r, "En vivo · mano " + nombreMano(c) + " · sin retraso"); else mostrar(null, "Pon una mano frente a la cámara.");
+      const l = r ? r.letra : null;
+      if (l === racha.l) racha.n++; else racha = { l, n: 1 };
+      if (l && racha.n === 10 && secuencia[secuencia.length - 1] !== l) { secuencia.push(l); $("vivoPalabra").textContent = secuencia.join(modelo === "cm" ? " · " : ""); }
+    }
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
+function cambiarModelo(m) {
+  modelo = m;
+  $("tabCM").setAttribute("aria-selected", m === "cm"); $("tabLetras").setAttribute("aria-selected", m === "letras");
+  $("sub").textContent = TEXTO[m].sub; $("meta").textContent = TEXTO[m].meta; $("vivoTxt").textContent = TEXTO[m].vivo;
+  $("ventanaCtl").hidden = m !== "letras"; $("manoCtl").hidden = m !== "cm";
+  if (tipo === "vivo") reiniciarVivo();
+  if (tipo === "foto") analizarFoto($("foto").src); else if (tipo === "video" && cuadros.length) predecir();
+}
+
+async function abrir(f) {
+  if (!manos) return;
+  pararCamara();
+  const url = URL.createObjectURL(f);
+  try { f.type.startsWith("image") ? await analizarFoto(url) : await analizarVideo(url); }
+  catch (e) { estado("No se pudo analizar: " + e.message, 0); }
+}
+
+$("tabCM").addEventListener("click", () => cambiarModelo("cm"));
+$("tabLetras").addEventListener("click", () => cambiarModelo("letras"));
+$("camara").addEventListener("click", camara);
+$("borrar").addEventListener("click", reiniciarVivo);
+$("archivo").addEventListener("change", (e) => e.target.files[0] && abrir(e.target.files[0]));
+$("espejo").addEventListener("change", () => (tipo === "foto" ? analizarFoto($("foto").src) : tipo === "video" ? predecir() : reiniciarVivo()));
+$("estab").addEventListener("change", () => (tipo === "video" ? predecir() : tipo === "vivo" ? reiniciarVivo() : null));
+$("mano").addEventListener("change", () => (tipo === "foto" ? analizarFoto($("foto").src) : tipo === "video" ? predecir() : reiniciarVivo()));
+$("ventana").addEventListener("input", () => { $("ventanaTxt").textContent = (+$("ventana").value).toFixed(1) + " s"; if (tipo === "video") predecir(); });
+$("video").addEventListener("timeupdate", actualizar);
+$("video").addEventListener("seeked", actualizar);
+$("tira").addEventListener("click", (e) => { const i = e.target.dataset?.i; if (i != null && tipo === "video") $("video").currentTime = +i / FPS; });
+addEventListener("resize", actualizar);
+$("ejemplos").innerHTML = EJEMPLOS.map((l) => `<button type="button" data-l="${l}">${l}</button>`).join(" ");
+$("ejemplos").addEventListener("click", (e) => { const l = e.target.dataset?.l; if (l && manos) { pararCamara(); analizarFoto(abs("ejemplos/" + l + ".jpg")); } });
+cambiarModelo("cm");
+iniciar();
+}
+</script>

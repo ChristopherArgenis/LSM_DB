@@ -197,6 +197,12 @@ def filtrar_visual(mano: str = "", zona: str = "", dos_manos: bool | None = None
     return [dict(f, imagen=imagen_de(f["codigo"]), metadatos=META.get(f["codigo"])) for f in filas]
 
 
+@app.get("/api/imagen/{codigo}")
+def imagen_por_codigo(codigo: str):
+    """Imagen o video de una seña por su código ("B-P 62", "B-P-62" o "BP62"); null si no hay."""
+    return {"codigo": codigo, "imagen": imagen_de(codigo)}
+
+
 @app.get("/api/imagenes/estado")
 def estado_imagenes():
     """Cuántas señas tienen imagen en la carpeta imagenes/ y ejemplos de lo que no se emparejó."""

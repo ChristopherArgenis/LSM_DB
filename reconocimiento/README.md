@@ -11,6 +11,9 @@ de esa configuración y las señas que la usan.
 | `modelo/svm21_fpv100_fixz4_final.joblib` | SVM entrenado con `CM30_TSP.csv`: kernel polinomial (C 4.5, grado 4, coef0 1.1), 30 configuraciones, 63 entradas por cuadro. |
 | `modelo/hand_landmarker.task` | Detector de manos de MediaPipe (21 puntos por mano). |
 | `prueba/` | Página de prueba que corre el modelo en el navegador, con cámara, video o foto. |
+| `scripts/Diana'CM/` | Proceso del asesor: extracción con MediaPipe, proyección a la palma (`Preprocesamiento/`), filtros y entrenamiento del SVM (`Scripts/`). |
+| `scripts/svm21/` | Armado de los cuadros y entrenamiento del modelo `svm21_fpv100_fixz4`. |
+| `scripts/webcam_app/` | App en Flask que clasifica en vivo con la cámara (`python app.py`). |
 
 ## Cómo funciona
 
